@@ -1,0 +1,34 @@
+{
+  "site": {
+    "title": "글 커미션 아카이브",
+    "subtitle": "Commission Archive",
+    "description": "커미션으로 작업한 글을 보관하는 곳입니다.",
+    "author": "작가명",
+    "contact": ""
+  },
+  "works": [
+    {
+      "id": "work-01",
+      "title": "욜카의 뭍",
+      "client": "hkicms",
+      "type": "",
+      "date": "2026-12-01",
+      "length": "15쪽",
+      "tags": [],
+      "summary": "",
+      "file": "work-01.pdf",
+      "hidden": true
+    },
+    {
+      "id": "work-02",
+      "title": "제목을 입력하세요 (2)",
+      "client": "",
+      "type": "",
+      "date": "2026-12-01",
+      "length": "3쪽",
+      "tags": [],
+      "summary": "",
+      "file": "work-02.pdf"
+    }
+  ]
+}
