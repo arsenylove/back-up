@@ -21,14 +21,15 @@
     },
     {
       "id": "work-02",
-      "title": "제목을 입력하세요 (2)",
-      "client": "",
+      "title": "호두까기 인형의 말로",
+      "client": "hkicms",
       "type": "",
       "date": "2026-12-01",
       "length": "3쪽",
       "tags": [],
       "summary": "",
-      "file": "work-02.pdf"
+      "file": "work-02.pdf",
+      "hidden": true
     }
   ]
 }
