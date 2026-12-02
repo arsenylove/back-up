@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>글 커미션 아카이브</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" id="favicon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📜</text></svg>">
+  <link rel="apple-touch-icon" id="touch-icon" href="">
+  <!-- 발췌 이미지용 글꼴 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ========== 목록 화면 ========== -->
+  <section id="view-home" class="view" hidden>
+    <header class="site-head">
+      <div class="head-top">
+        <span class="eyebrow" id="site-subtitle"></span>
+        <div class="head-actions">
+          <span id="admin-actions" class="admin-actions" hidden>
+            <a class="chip-btn solid" href="#/new">+ 새 글</a>
+            <a class="chip-btn" href="#/admin">관리</a>
+          </span>
+          <a class="chip-btn" href="#/excerpts">발췌함 <b id="excerpt-count-home">0</b></a>
+        </div>
+      </div>
+      <h1 id="site-title"></h1>
+      <p class="site-desc" id="site-desc"></p>
+    </header>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="제목 · 신청자 · 태그 검색" autocomplete="off">
+      <select id="sort" aria-label="정렬">
+        <option value="new">최신순</option>
+        <option value="old">오래된순</option>
+        <option value="title">제목순</option>
+      </select>
+    </div>
+    <div class="tag-row" id="tag-row"></div>
+    <p class="result-count" id="result-count"></p>
+    <ul class="work-list" id="work-list"></ul>
+
+    <footer class="site-foot" id="site-foot"></footer>
+  </section>
+
+  <!-- ========== 뷰어 화면 ========== -->
+  <section id="view-reader" class="view" hidden>
+    <header class="reader-bar">
+      <div class="reader-title">
+        <strong id="reader-title"></strong>
+        <span id="reader-meta"></span>
+      </div>
+      <div class="reader-tools">
+        <span class="page-ind"><input id="page-input" type="number" min="1" value="1" aria-label="페이지"> / <span id="page-total">-</span></span>
+        <button class="icon-btn" id="zoom-out" type="button" title="축소" aria-label="축소">－</button>
+        <button class="icon-btn" id="zoom-fit" type="button" title="화면 맞춤" aria-label="화면 맞춤">⤢</button>
+        <button class="icon-btn" id="zoom-in" type="button" title="확대" aria-label="확대">＋</button>
+        <button class="chip-btn" id="drawer-toggle" type="button">발췌 <b id="excerpt-count-reader">0</b></button>
+      </div>
+    </header>
+
+    <div class="reader-body">
+      <main class="pages" id="pages" tabindex="-1">
+        <div class="loading" id="reader-loading">불러오는 중…</div>
+      </main>
+
+      <aside class="drawer" id="drawer" aria-label="발췌 목록">
+        <div class="drawer-head">
+          <strong>이 글의 발췌</strong>
+          <button class="icon-btn" id="drawer-close" type="button" aria-label="닫기">✕</button>
+        </div>
+        <p class="drawer-hint">글을 드래그한 뒤 <b>발췌</b>를 누르면 여기에 모여요.</p>
+        <ul class="excerpt-list" id="drawer-list"></ul>
+        <div class="drawer-foot">
+          <a href="#/excerpts" class="text-link">전체 발췌함 보기 →</a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 드래그하면 뜨는 메뉴 -->
+    <div class="sel-menu" id="sel-menu" hidden>
+      <button type="button" data-act="copy">복사</button>
+      <button type="button" data-act="image">이미지</button>
+      <button type="button" data-act="excerpt">발췌</button>
+    </div>
+  </section>
+
+  <!-- ========== 발췌함 ========== -->
+  <section id="view-excerpts" class="view" hidden>
+    <header class="sub-head">
+      <a class="icon-btn" href="#/" title="목록으로" aria-label="목록으로">←</a>
+      <h2>발췌함</h2>
+    </header>
+    <div class="toolbar">
+      <select id="ex-filter" aria-label="작품 선택"></select>
+      <button class="chip-btn" id="ex-copy-all" type="button">전체 복사</button>
+      <button class="chip-btn" id="ex-export" type="button">TXT 저장</button>
+    </div>
+    <label class="opt"><input type="checkbox" id="opt-cite"> 복사할 때 출처(제목·페이지) 붙이기</label>
+    <label class="opt"><input type="checkbox" id="opt-join"> 발췌할 때 줄바꿈 합치기 (PDF 줄 끝 끊김 정리)</label>
+    <p class="notice">발췌는 지금 쓰는 브라우저에만 저장돼요. 다른 기기·브라우저에서는 보이지 않아요.</p>
+    <ul class="excerpt-list wide" id="ex-list"></ul>
+  </section>
+
+  <!-- ========== 관리 (저장소 주인 전용) ========== -->
+  <section id="view-admin" class="view form-view" hidden>
+    <header class="sub-head">
+      <a class="icon-btn" href="#/" title="목록으로" aria-label="목록으로">←</a>
+      <h2>관리</h2>
+    </header>
+    <div id="admin-box"></div>
+  </section>
+
+  <!-- ========== 글 올리기 / 수정 ========== -->
+  <section id="view-edit" class="view form-view" hidden>
+    <header class="sub-head">
+      <a class="icon-btn" href="#/" title="목록으로" aria-label="목록으로">←</a>
+      <h2 id="edit-title">새 글 올리기</h2>
+    </header>
+    <div id="edit-box"></div>
+  </section>
+
+  <!-- ========== 발췌 이미지 만들기 ========== -->
+  <div class="ss" id="ss" role="dialog" aria-modal="true" aria-labelledby="ssT" hidden>
+    <div class="ss-box">
+      <header class="ss-h"><b id="ssT">발췌 이미지 만들기</b><button type="button" class="ss-x" id="ssX" aria-label="닫기">✕</button></header>
+      <div class="ss-main">
+        <div class="ss-pv"><canvas id="ssCv" width="1080" height="1080" aria-label="발췌 이미지 미리보기"></canvas></div>
+        <div class="ss-set">
+          <div class="row"><span class="k">배경</span>
+            <div class="seg" data-k="theme"><button type="button" data-v="dark">검정</button><button type="button" data-v="light">흰색</button></div></div>
+          <div class="row"><span class="k">비율</span>
+            <div class="seg" data-k="ratio"><button type="button" data-v="1:1">1:1</button><button type="button" data-v="4:5">4:5</button><button type="button" data-v="9:16">9:16</button><button type="button" data-v="16:9">16:9</button></div></div>
+          <div class="row"><span class="k">정렬</span>
+            <div class="seg" data-k="align"><button type="button" data-v="justify">양쪽</button><button type="button" data-v="left">왼쪽</button><button type="button" data-v="center">가운데</button></div></div>
+          <div class="row"><span class="k">글자 크기</span>
+            <div class="seg"><button type="button" id="ssMinus" aria-label="글자 작게">A−</button><span class="v" id="ssSz">40px</span><button type="button" id="ssPlus" aria-label="글자 크게">A+</button></div></div>
+          <div class="row"><span class="k">출처 (글 제목)</span>
+            <div class="seg" data-k="src"><button type="button" data-v="on">표시</button><button type="button" data-v="off">숨김</button></div></div>
+          <p class="note" id="ssNote">선택한 문장이 그대로 들어갑니다. 너무 길면 뒷부분이 …로 줄어듭니다.</p>
+          <div class="acts"><button type="button" class="btn-main" id="ssSave">PNG 저장</button><button type="button" class="btn-sub" id="ssCopy">이미지 복사</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="works.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
